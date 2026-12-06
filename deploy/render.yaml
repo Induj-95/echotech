@@ -1,0 +1,40 @@
+# Render Blueprint — One-click cloud deployment for Project Echo (Backend + Postgres + Frontend)
+services:
+  - type: web
+    name: project-echo-backend
+    runtime: docker
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: ENVIRONMENT
+        value: production
+      - key: DEBUG
+        value: "false"
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL
+        fromDatabase:
+          name: project-echo-db
+          property: connectionString
+      - key: CORS_ORIGINS
+        value: https://project-echo-frontend.onrender.com
+      - key: AI_PROVIDER
+        value: auto
+      - key: OPENAI_API_KEY
+        sync: false
+
+  - type: web
+    name: project-echo-frontend
+    runtime: docker
+    dockerfilePath: ./frontend/Dockerfile
+    dockerContext: ./frontend
+    envVars:
+      - key: NEXT_PUBLIC_API_URL
+        value: https://project-echo-backend.onrender.com/api/v1
+
+databases:
+  - name: project-echo-db
+    databaseName: project_echo
+    user: echo
+    plan: free
